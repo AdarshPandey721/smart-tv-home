@@ -84,16 +84,18 @@ public class MainActivity extends Activity {
         }
         stopRecognizer();
 
-        txtStatus.setText(R.string.status_listening);
+        txtStatus.setText("Starting mic…");
         txtHeard.setVisibility(View.GONE);
         txtHeard.setText("");
-        micCircle.animate().scaleX(1.08f).scaleY(1.08f).setDuration(220).start();
+        micCircle.setScaleX(0.95f);
+        micCircle.setScaleY(0.95f);
 
         recognizer = SpeechRecognizer.createSpeechRecognizer(this);
         recognizer.setRecognitionListener(new RecognitionListener() {
             @Override public void onReadyForSpeech(Bundle params) {
                 isListening = true;
-                txtStatus.setText(R.string.status_listening);
+                txtStatus.setText("Speak now…");
+                micCircle.animate().scaleX(1.1f).scaleY(1.1f).setDuration(200).start();
             }
             @Override public void onBeginningOfSpeech() {}
             @Override public void onRmsChanged(float rmsdB) {
