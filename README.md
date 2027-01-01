@@ -4,9 +4,9 @@
 
 A lightweight, ad-free Android TV / Google TV launcher forked from [CleanYourTV](https://github.com/Gathin23/cleanyourtv) (`v3.8` base) with a **Quick Actions dropdown** on the top-bar reorder (`↑↓`) button for fast access to **Reorder**, **Bluetooth**, and **Cast / Miracast** on TCL Google TV sets (tested on TCL G07, Android 11).
 
-| | |
-|---|---|
-| ![Home screen with nature wallpaper](docs/screenshots/home-nature.png) | ![Home screen with sunset wallpaper](docs/screenshots/home-sunset.png) |
+| | | |
+|---|---|---|
+| ![Home screen with nature wallpaper](docs/screenshots/home-nature.png) | ![Home screen with sunset wallpaper](docs/screenshots/home-sunset.png) | ![Quick Actions dropdown menu](docs/screenshots/quick-actions-menu.png) |
 
 ## Key Features
 
@@ -15,7 +15,17 @@ A lightweight, ad-free Android TV / Google TV launcher forked from [CleanYourTV]
   - **Bluetooth** — opens TV Bluetooth pairing/accessories settings
   - **Cast / Miracast** — opens TCL Miracast screen mirroring
 - **Apple TV-style glass UI**: Dock row, ambient glow matching the focused app, frosted top-bar pills, floating glass highlight, optional rotating wallpapers, and drifting Clock screensaver.
-- **No `INTERNET` permission**: Fully offline launcher, lightweight for 1–2 GB RAM TVs.
+- **Optional Weather line (Open-Meteo)**: Disabled by default (**zero** network calls unless enabled in `config.json`). Set:
+  ```json
+  {
+    "weather_enabled": true,
+    "weather_city": "Your City",
+    "weather_lat": 0.0,
+    "weather_lon": 0.0
+  }
+  ```
+  Displays `Your City  ·  24°  ·  Clear` right below the clock/date (30-minute refresh cache, no API key required; coordinates are optional if `weather_city` is set — geocodes via Open-Meteo).
+- **No network calls by default**: Fully offline unless `weather_enabled` is explicitly `true`.
 - **Themeable without rebuilding**: Push `config.json` and wallpapers via `ThemeProvider`.
 
 ## Verified TCL G07 Activity Mapping
@@ -52,7 +62,7 @@ The output APK is written to `launcher/app/build/outputs/apk/debug/app-debug.apk
 
 ## Privacy
 
-- No analytics, no telemetry, no accounts, and no network access inside the launcher.
+- Zero analytics, no telemetry, no accounts. Network access (`INTERNET`) is used **only** when `weather_enabled: true` is set in `config.json` to query Open-Meteo.
 - This repository contains no device IPs, backups, signing keys, or personal configuration files.
 
 ## Credits & License

@@ -209,6 +209,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private final Runnable turnTick = this::updatePanel;
     /** config.xml show_stats, overridable by a theme. Off: the line is gone and nothing is read. */
     private boolean showStats;
+    private boolean weatherEnabled;
+    private String weatherCity = "";
+    private String weatherLat = "";
+    private String weatherLon = "";
+    private String weatherLine = "";
     /** config.xml inputs_connected_only: the Inputs menu lists only connected inputs, the rest behind "More inputs". */
     private boolean inputsConnectedOnly;
     /** config.xml inputs_cec_state_only: only CEC device rows show a connection state, bare HDMI ports none. */
@@ -612,6 +617,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // The rotation runs on the clock that never jumps: setting the TV's time must not stall or stretch a turn.
         rotationStart = SystemClock.elapsedRealtime();
         showStats = cfg.showStats;
+        weatherEnabled = cfg.weatherEnabled;
+        weatherCity = cfg.weatherCity;
+        weatherLat = cfg.weatherLat;
+        weatherLon = cfg.weatherLon;
         inputsConnectedOnly = cfg.inputsConnectedOnly;
         inputsCecStateOnly = cfg.inputsCecStateOnly;
         shamsi = cfg.shamsiDate;
@@ -1185,6 +1194,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             pillsShown = true;
         }
         if (showStats) startStats();
+        if (weatherEnabled) refreshWeather();
         if (gameDay != null) gameDay.start();
         sky.update();
         wallpaperPlayer.start();
@@ -2366,7 +2376,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 if (statsBg != bg) return;
                 String line = readStatsLine();
                 handler.post(() -> {
-                    if (showStats && stats != null && statsBg == bg) stats.setText(line);
+                    if (showStats && stats != null && statsBg == bg) {
+                        stats.setText(weatherLine.isEmpty() ? line : weatherLine + "  ·  " + line);
+                    }
                 });
                 if (statsBg == bg) bg.postDelayed(this, STATS_MS);
             }
@@ -2381,7 +2393,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         statsBg = null;
         // Paused (the quick panel or an app on top): keep the last line on screen. Taking it away moved the grid up
         // under a glass highlight that stayed put.
-        if (!showStats) stats.setVisibility(View.GONE);
+        if (!showStats && weatherLine.isEmpty()) stats.setVisibility(View.GONE);
+    }
+
+    private void refreshWeather() {
+        WeatherClient.fetch(weatherCity, weatherLat, weatherLon, handler, line -> {
+            weatherLine = line;
+            if (stats == null) return;
+            stats.setVisibility(View.VISIBLE);
+            if (!showStats) stats.setText(line);
+        });
     }
 
     /** One quiet line, e.g. "CPU 8%  ·  Memory 430 MB free  ·  Storage 3.1 GB free". Runs off the main thread. */
