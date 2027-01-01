@@ -214,6 +214,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private String weatherLat = "";
     private String weatherLon = "";
     private String weatherLine = "";
+    private final Runnable weatherTick = new Runnable() {
+        @Override public void run() {
+            if (weatherEnabled) {
+                refreshWeather();
+                handler.postDelayed(this, WeatherClient.REFRESH_MS);
+            }
+        }
+    };
     /** config.xml inputs_connected_only: the Inputs menu lists only connected inputs, the rest behind "More inputs". */
     private boolean inputsConnectedOnly;
     /** config.xml inputs_cec_state_only: only CEC device rows show a connection state, bare HDMI ports none. */
@@ -1194,7 +1202,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             pillsShown = true;
         }
         if (showStats) startStats();
-        if (weatherEnabled) refreshWeather();
+        if (weatherEnabled) {
+            handler.removeCallbacks(weatherTick);
+            refreshWeather();
+            handler.postDelayed(weatherTick, WeatherClient.REFRESH_MS);
+        }
         if (gameDay != null) gameDay.start();
         sky.update();
         wallpaperPlayer.start();
@@ -1378,6 +1390,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         ambient.animate().cancel();
         heroArt.animate().cancel();
         handler.removeCallbacks(minuteTick);
+        handler.removeCallbacks(weatherTick);
         handler.removeCallbacks(openWhenOnline);
         startPending = null;   // leaving Home before the network came back: the boot's app stays closed
         stopStats();

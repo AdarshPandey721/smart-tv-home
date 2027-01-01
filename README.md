@@ -41,11 +41,11 @@ If neither component is available on a device, a short toast message is displaye
 
 GitHub Actions automatically builds a debug APK on every push to `main` (and on manual `workflow_dispatch`) using JDK 17 and Android SDK 34:
 
-1. Open the [**Releases**](https://github.com/AdarshPandey721/smart-tv-home/releases) page to download the latest `smart-tv-home-v3.8-custom.<run>.apk`.
+1. Open the [**Releases**](https://github.com/AdarshPandey721/smart-tv-home/releases) page to download the latest `smart-tv-home-v3.8.<run>.apk`.
 2. **Side-by-side safe install**: By default, the workflow builds under `applicationId` **`com.adarsh.tvhome`**, so it installs cleanly alongside an existing `com.gathin.tvhome` launcher without replacing or conflicting with its signing key.
 3. Install over ADB:
    ```sh
-   adb install -r smart-tv-home-v3.8-custom.<run>.apk
+   adb install -r smart-tv-home-v3.8.<run>.apk
    ```
 4. To build with a different `applicationId`, trigger **Actions → Build APK → Run workflow** and enter a custom `app_id`.
 
