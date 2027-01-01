@@ -10,9 +10,10 @@ A lightweight, ad-free Android TV / Google TV launcher forked from [CleanYourTV]
 
 ## Key Features
 
-- **Quick Actions dropdown (`↑↓` button)**: Instead of jumping straight into reorder mode, pressing the `↑↓` pill opens a glass dropdown menu with:
+- **Quick Actions dropdown (tune/sliders button)**: Pressing the sliders pill opens a glass dropdown menu with:
   - **Reorder** — enters tile reorder mode
   - **Bluetooth** — opens TV Remotes & Accessories / Bluetooth settings
+- **TCL G07 remote support**: Includes `settings_key_scancodes` `561` (IR Gear button) in `config.xml`; enable `HomeKeyService` over ADB to remap Gear/Netflix/YouTube/Prime buttons via `config.json` (`settings_key_keycodes`, `app_keys`).
 - **Apple TV-style glass UI**: Dock row, ambient glow matching the focused app, frosted top-bar pills, floating glass highlight, optional rotating wallpapers, and drifting Clock screensaver.
 - **Optional Weather line (Open-Meteo)**: Disabled by default (**zero** network calls unless enabled in `config.json`). Set:
   ```json
