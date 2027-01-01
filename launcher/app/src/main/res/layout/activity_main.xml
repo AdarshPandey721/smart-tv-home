@@ -73,6 +73,9 @@
                     android:textSize="12sp"
                     android:fontFamily="@string/font_medium"
                     android:letterSpacing="0.22"
+                    android:shadowColor="#99000000"
+                    android:shadowDy="1.5"
+                    android:shadowRadius="6"
                     android:textAllCaps="true" />
 
                 <!-- game_day: when the game starts, under its top line; the bar grows to cover both. -->
@@ -175,6 +178,17 @@
             android:visibility="gone" />
     </LinearLayout>
 
+    <!-- Subtle top scrim over the wallpaper so header text and pills stay crisp on bright skies. -->
+    <View
+        android:id="@+id/topScrim"
+        android:layout_width="match_parent"
+        android:layout_height="156dp"
+        android:layout_gravity="top"
+        android:background="@drawable/top_scrim"
+        android:clickable="false"
+        android:focusable="false"
+        android:importantForAccessibility="no" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -216,6 +230,9 @@
                     android:textSize="12sp"
                     android:fontFamily="@string/font_medium"
                     android:letterSpacing="0.22"
+                    android:shadowColor="#99000000"
+                    android:shadowDy="1.5"
+                    android:shadowRadius="6"
                     android:textAllCaps="true" />
 
                 <LinearLayout
@@ -235,6 +252,9 @@
                         android:fontFamily="@string/font_light"
                         android:letterSpacing="-0.04"
                         android:fontFeatureSettings="tnum"
+                        android:shadowColor="#99000000"
+                        android:shadowDy="1.5"
+                        android:shadowRadius="6"
                         android:includeFontPadding="false" />
 
                     <TextClock
@@ -250,6 +270,9 @@
                         android:textSize="15sp"
                         android:fontFamily="@string/font_medium"
                         android:letterSpacing="0.08"
+                        android:shadowColor="#99000000"
+                        android:shadowDy="1.5"
+                        android:shadowRadius="6"
                         android:textAllCaps="true" />
 
                     <View
@@ -282,6 +305,9 @@
                             android:textSize="17sp"
                             android:fontFamily="@string/font_regular"
                             android:letterSpacing="0.02"
+                            android:shadowColor="#99000000"
+                            android:shadowDy="1.5"
+                            android:shadowRadius="6"
                             android:includeFontPadding="false"
                             android:visibility="gone" />
 
@@ -300,6 +326,9 @@
                             android:textSize="14sp"
                             android:fontFamily="@string/font_regular"
                             android:letterSpacing="0.14"
+                            android:shadowColor="#99000000"
+                            android:shadowDy="1.5"
+                            android:shadowRadius="6"
                             android:textAllCaps="true" />
 
                         <!-- Lunar date ("Lunar 13/9 · Year of the Horse"), shown when lunar_date is on. -->
@@ -315,6 +344,9 @@
                             android:textSize="14sp"
                             android:fontFamily="@string/font_regular"
                             android:letterSpacing="0.14"
+                            android:shadowColor="#99000000"
+                            android:shadowDy="1.5"
+                            android:shadowRadius="6"
                             android:textAllCaps="true"
                             android:visibility="gone" />
                     </LinearLayout>
@@ -338,6 +370,9 @@
                 android:textSize="14sp"
                 android:fontFamily="@string/font_medium"
                 android:letterSpacing="0.04"
+                android:shadowColor="#99000000"
+                android:shadowDy="1.5"
+                android:shadowRadius="6"
                 android:focusable="false"
                 android:visibility="gone" />
 

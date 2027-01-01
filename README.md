@@ -12,8 +12,7 @@ A lightweight, ad-free Android TV / Google TV launcher forked from [CleanYourTV]
 
 - **Quick Actions dropdown (`↑↓` button)**: Instead of jumping straight into reorder mode, pressing the `↑↓` pill opens a glass dropdown menu with:
   - **Reorder** — enters tile reorder mode
-  - **Bluetooth** — opens TV Bluetooth pairing/accessories settings
-  - **Cast / Miracast** — opens TCL Miracast screen mirroring
+  - **Bluetooth** — opens TV Remotes & Accessories / Bluetooth settings
 - **Apple TV-style glass UI**: Dock row, ambient glow matching the focused app, frosted top-bar pills, floating glass highlight, optional rotating wallpapers, and drifting Clock screensaver.
 - **Optional Weather line (Open-Meteo)**: Disabled by default (**zero** network calls unless enabled in `config.json`). Set:
   ```json
@@ -32,8 +31,7 @@ A lightweight, ad-free Android TV / Google TV launcher forked from [CleanYourTV]
 
 | Menu Item | Primary Activity | Fallback Activity |
 |---|---|---|
-| **Bluetooth** | `com.android.tv.settings/.accessories.AddAccessoryActivity` | `com.tcl.settings/.view.BluetoothPairActivity` |
-| **Cast / Miracast** | `com.tcl.miracast/.MainActivity` | `com.tcl.miracast/.DeviceListActivity` |
+| **Bluetooth** | `com.android.tv.settings/com.tcl.android.tv.settings.accessories.AccessoriesActivity` | `com.android.tv.settings/.accessories.AddAccessoryActivity` |
 
 If neither component is available on a device, a short toast message is displayed instead of crashing.
 

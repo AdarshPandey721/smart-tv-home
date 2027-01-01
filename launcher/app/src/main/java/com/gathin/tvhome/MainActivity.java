@@ -3856,7 +3856,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     // ---- launcher settings and module cards -------------------------------------------------------
 
-    /** Quick actions dropdown anchored on the reorder (up/down) pill: Reorder, Bluetooth, and Cast/Miracast. */
+    /** Quick actions dropdown anchored on the reorder (up/down) pill: Reorder and Bluetooth. */
     private void showQuickActionsMenu() {
         View anchor = btnReorder;
         View panel = getLayoutInflater().inflate(R.layout.popup_inputs, root, false);
@@ -3864,13 +3864,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         PopupWindow popup = glassPopup(panel, (int) (220 * density));
         addInputRow(rows, popup, R.drawable.ic_swap_vert, getString(R.string.reorder), -1, this::toggleReorder);
         addInputRow(rows, popup, R.drawable.ic_bluetooth, "Bluetooth", -1, () -> launchComponentWithFallback(
+                new ComponentName("com.android.tv.settings", "com.tcl.android.tv.settings.accessories.AccessoriesActivity"),
                 new ComponentName("com.android.tv.settings", "com.android.tv.settings.accessories.AddAccessoryActivity"),
-                new ComponentName("com.tcl.settings", "com.tcl.settings.view.BluetoothPairActivity"),
                 "Bluetooth settings not available"));
-        addInputRow(rows, popup, R.drawable.ic_cast, "Cast / Miracast", -1, () -> launchComponentWithFallback(
-                new ComponentName("com.tcl.miracast", "com.tcl.miracast.MainActivity"),
-                new ComponentName("com.tcl.miracast", "com.tcl.miracast.DeviceListActivity"),
-                "Cast / Miracast not available"));
         panel.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
         popup.setWidth(Math.max((int) (220 * density), Math.min(panel.getMeasuredWidth(), (int) (360 * density))));
         dropIn(popup, panel, anchor, getResources().getBoolean(R.bool.rtl_menu_bar) ? Gravity.START : Gravity.END);
