@@ -1,0 +1,36 @@
+# Local / machine-specific files
+local.properties
+*.local
+
+# Signing keys & secrets
+*.keystore
+*.jks
+*.p12
+*.pem
+key.properties
+.env
+.env.*
+
+# Build outputs
+launcher/.gradle/
+launcher/build/
+launcher/app/build/
+*.apk
+*.aab
+*.ap_
+
+# IDE & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Personal / reference / backup folders (safety net)
+backups/
+reference/
+downloads/
+tools/
+*.plbackup
+tv_config.json

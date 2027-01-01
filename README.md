@@ -1,0 +1,61 @@
+# Smart TV Home
+
+[![Build APK](https://github.com/AdarshPandey721/smart-tv-home/actions/workflows/build-apk.yml/badge.svg)](https://github.com/AdarshPandey721/smart-tv-home/actions/workflows/build-apk.yml)
+
+A lightweight, ad-free Android TV / Google TV launcher forked from [CleanYourTV](https://github.com/Gathin23/cleanyourtv) (`v3.8` base) with a **Quick Actions dropdown** on the top-bar reorder (`↑↓`) button for fast access to **Reorder**, **Bluetooth**, and **Cast / Miracast** on TCL Google TV sets (tested on TCL G07, Android 11).
+
+| | |
+|---|---|
+| ![Home screen with nature wallpaper](docs/screenshots/home-nature.png) | ![Home screen with sunset wallpaper](docs/screenshots/home-sunset.png) |
+
+## Key Features
+
+- **Quick Actions dropdown (`↑↓` button)**: Instead of jumping straight into reorder mode, pressing the `↑↓` pill opens a glass dropdown menu with:
+  - **Reorder** — enters tile reorder mode
+  - **Bluetooth** — opens TV Bluetooth pairing/accessories settings
+  - **Cast / Miracast** — opens TCL Miracast screen mirroring
+- **Apple TV-style glass UI**: Dock row, ambient glow matching the focused app, frosted top-bar pills, floating glass highlight, optional rotating wallpapers, and drifting Clock screensaver.
+- **No `INTERNET` permission**: Fully offline launcher, lightweight for 1–2 GB RAM TVs.
+- **Themeable without rebuilding**: Push `config.json` and wallpapers via `ThemeProvider`.
+
+## Verified TCL G07 Activity Mapping
+
+| Menu Item | Primary Activity | Fallback Activity |
+|---|---|---|
+| **Bluetooth** | `com.android.tv.settings/.accessories.AddAccessoryActivity` | `com.tcl.settings/.view.BluetoothPairActivity` |
+| **Cast / Miracast** | `com.tcl.miracast/.MainActivity` | `com.tcl.miracast/.DeviceListActivity` |
+
+If neither component is available on a device, a short toast message is displayed instead of crashing.
+
+## Cloud Build & Download APK
+
+GitHub Actions automatically builds a debug APK on every push to `main` (and on manual `workflow_dispatch`) using JDK 17 and Android SDK 34:
+
+1. Open the [**Releases**](https://github.com/AdarshPandey721/smart-tv-home/releases) page to download the latest `smart-tv-home-v3.8-custom.<run>.apk`.
+2. **Side-by-side safe install**: By default, the workflow builds under `applicationId` **`com.adarsh.tvhome`**, so it installs cleanly alongside an existing `com.gathin.tvhome` launcher without replacing or conflicting with its signing key.
+3. Install over ADB:
+   ```sh
+   adb install -r smart-tv-home-v3.8-custom.<run>.apk
+   ```
+4. To build with a different `applicationId`, trigger **Actions → Build APK → Run workflow** and enter a custom `app_id`.
+
+## Building Locally
+
+Requires **JDK 17–22** and **Android SDK Platform 34** with **Build-Tools 34.0.0**:
+
+```sh
+cd launcher
+./gradlew assembleDebug -PlauncherApplicationId=com.adarsh.tvhome
+```
+
+The output APK is written to `launcher/app/build/outputs/apk/debug/app-debug.apk`.
+
+## Privacy
+
+- No analytics, no telemetry, no accounts, and no network access inside the launcher.
+- This repository contains no device IPs, backups, signing keys, or personal configuration files.
+
+## Credits & License
+
+- Forked from [Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv) — **MIT License**, `Copyright (c) 2026 Gathin`. See [`LICENSE`](LICENSE).
+- The bundled [Outfit](https://fonts.google.com/specimen/Outfit) typeface is licensed under the **SIL Open Font License 1.1**. See [`launcher/FONT-LICENSE-OFL.txt`](launcher/FONT-LICENSE-OFL.txt).
