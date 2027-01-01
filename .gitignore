@@ -15,6 +15,9 @@ key.properties
 launcher/.gradle/
 launcher/build/
 launcher/app/build/
+voice-helper/.gradle/
+voice-helper/build/
+voice-helper/app/build/
 *.apk
 *.aab
 *.ap_

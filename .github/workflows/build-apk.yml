@@ -6,9 +6,18 @@ on:
   workflow_dispatch:
     inputs:
       app_id:
-        description: 'Android applicationId (side-by-side safe default: com.adarsh.tvhome)'
+        description: 'Launcher applicationId (side-by-side safe default: com.adarsh.tvhome)'
         required: false
         default: 'com.adarsh.tvhome'
+      build_target:
+        description: 'Which APK(s) to build'
+        required: false
+        type: choice
+        default: 'both'
+        options:
+          - both
+          - launcher
+          - voice
 
 permissions:
   contents: write
@@ -39,25 +48,32 @@ jobs:
           echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
 
-      - name: Build Debug APK
+      - name: Build Launcher APK
+        if: ${{ github.event.inputs.build_target != 'voice' }}
         working-directory: launcher
         env:
           APP_ID: ${{ github.event.inputs.app_id || 'com.adarsh.tvhome' }}
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon -PlauncherApplicationId="$APP_ID"
+          cp app/build/outputs/apk/debug/app-debug.apk "../smart-tv-home-v3.8.${{ github.run_number }}.apk"
 
-      - name: Prepare versioned APK
+      - name: Build TV Voice APK
+        if: ${{ github.event.inputs.build_target != 'launcher' }}
+        working-directory: voice-helper
         run: |
-          APK_NAME="smart-tv-home-v3.8.${{ github.run_number }}.apk"
-          cp launcher/app/build/outputs/apk/debug/app-debug.apk "$APK_NAME"
-          echo "APK_NAME=$APK_NAME" >> "$GITHUB_ENV"
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "../tv-voice-v1.0.${{ github.run_number }}.apk"
 
-      - name: Upload APK artifact
+      - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ env.APK_NAME }}
-          path: ${{ env.APK_NAME }}
+          name: smart-tv-home-apks-v3.8.${{ github.run_number }}
+          path: |
+            smart-tv-home-v3.8.*.apk
+            tv-voice-v1.0.*.apk
+          if-no-files-found: error
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
@@ -65,4 +81,6 @@ jobs:
           tag_name: v3.8.${{ github.run_number }}
           name: Smart TV Home v3.8.${{ github.run_number }}
           generate_release_notes: true
-          files: ${{ env.APK_NAME }}
+          files: |
+            smart-tv-home-v3.8.*.apk
+            tv-voice-v1.0.*.apk

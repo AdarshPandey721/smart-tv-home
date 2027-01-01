@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TV Voice</string>
+    <string name="status_listening">Listening…</string>
+    <string name="status_processing">Thinking…</string>
+    <string name="status_retry">Retry</string>
+    <string name="status_no_mic">Microphone permission needed</string>
+    <string name="status_no_speech">Kuch sunai nahi diya — dobara boliye</string>
+    <string name="status_unknown">Samajh nahi aaya — dobara boliye</string>
+    <string name="status_unavailable">Speech recognition unavailable</string>
+</resources>

@@ -38,15 +38,34 @@ If neither component is available on a device, a short toast message is displaye
 
 ## Cloud Build & Download APK
 
-GitHub Actions automatically builds a debug APK on every push to `main` (and on manual `workflow_dispatch`) using JDK 17 and Android SDK 34:
+GitHub Actions automatically builds both APKs on every push to `main` (and on manual `workflow_dispatch` with `build_target`: `both`, `launcher`, or `voice`) using JDK 17 and Android SDK 34:
 
-1. Open the [**Releases**](https://github.com/AdarshPandey721/smart-tv-home/releases) page to download the latest `smart-tv-home-v3.8.<run>.apk`.
-2. **Side-by-side safe install**: By default, the workflow builds under `applicationId` **`com.adarsh.tvhome`**, so it installs cleanly alongside an existing `com.gathin.tvhome` launcher without replacing or conflicting with its signing key.
+1. Open the [**Releases**](https://github.com/AdarshPandey721/smart-tv-home/releases) page to download the latest:
+   - **`smart-tv-home-v3.8.<run>.apk`** (Launcher, default `applicationId`: `com.adarsh.tvhome`)
+   - **`tv-voice-v1.0.<run>.apk`** (Optional **TV Voice** helper, `applicationId`: `com.adarsh.tvvoice`)
+2. **Side-by-side safe install**: By default, the launcher builds under `com.adarsh.tvhome`, so it installs cleanly alongside an existing `com.gathin.tvhome` launcher without replacing or conflicting with its signing key.
 3. Install over ADB:
    ```sh
    adb install -r smart-tv-home-v3.8.<run>.apk
+   adb install -r tv-voice-v1.0.<run>.apk
+   adb shell pm grant com.adarsh.tvvoice android.permission.RECORD_AUDIO
    ```
-4. To build with a different `applicationId`, trigger **Actions → Build APK → Run workflow** and enter a custom `app_id`.
+4. To build only one APK or a custom `applicationId`, trigger **Actions → Build APK → Run workflow**.
+
+## Voice Assistant Choice (`voice-helper/`)
+
+You can keep the TV's default Google Assistant, **or** install the optional lightweight **TV Voice** overlay (`com.adarsh.tvvoice`, zero background services, zero external dependencies):
+
+| Action | Example Commands (EN / Hindi / Hinglish) |
+|---|---|
+| **Play on SmartTube** | `"play lofi beats"`, `"kesariya chalao"`, `"hanuman chalisa bajao"`, `"smarttube comedy"` |
+| **Play on YouTube** | `"youtube news live"`, `"play music on youtube"` |
+| **Open any installed app** | `"open netflix"`, `"movie box kholo"`, `"smarttube open"`, `"cx file explorer"`, `"localsend"`, `"usb"` |
+| **Volume / Mute** | `"volume up"`, `"awaz badhao"`, `"volume down"`, `"awaz kam"`, `"mute"`, `"chup"`, `"unmute"` |
+| **Bluetooth / Accessories** | `"bluetooth"`, `"pair remote"` |
+| **Settings / Home** | `"settings"`, `"home"`, `"ghar"` |
+
+Toggle between **`EN`** (`en-IN`) and **`HI`** (`hi-IN`) right on the floating overlay. See [`voice-helper/README.md`](voice-helper/README.md) for details.
 
 ## Building Locally
 
