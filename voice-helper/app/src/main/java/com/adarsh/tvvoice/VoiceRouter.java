@@ -24,7 +24,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Strict, on-device intent router for English / Hindi / Hinglish TV voice commands.
+ * Strict, on-device intent router for English / Hindi (Devanagari) / Hinglish TV voice commands.
  * Never guesses a random app when confidence is below {@link #MIN_FUZZY_SCORE}.
  */
 final class VoiceRouter {
@@ -33,15 +33,31 @@ final class VoiceRouter {
     private static final String PKG_YOUTUBE = "com.google.android.youtube.tv";
 
     private static final Set<String> FILLER_VERBS = new HashSet<>(Arrays.asList(
-            "open", "launch", "start", "run", "kholo", "khol", "khul",
-            "chala", "chalao", "karo", "kar", "please", "app", "the", "a", "an", "mera", "mere"
+            "open", "launch", "start", "run", "kholo", "khol", "khul", "khole",
+            "chala", "chalao", "karo", "kar", "do", "please", "pls", "app", "the", "a", "an",
+            "mera", "mere", "pe", "par", "me", "mein", "on",
+            "खोलो", "खोल", "ओपन", "करो", "कर", "दो", "पे", "पर", "में", "प्लीज", "ऐप"
     ));
+
+    private static final List<String> TRAILING_POLITE = Arrays.asList(
+            "please", "pls", "karo", "kar", "do", "करो", "कर", "दो", "प्लीज", "जी"
+    );
+
+    private static final List<String> PLAY_VERBS = Arrays.asList(
+            "play", "chalao", "chala", "bajao", "sunao", "lagao", "dikhao", "search",
+            "चलाओ", "चला", "बजाओ", "सुनाओ", "लगाओ", "दिखाओ", "प्ले", "सर्च"
+    );
 
     private static final Map<String, String> APP_ALIASES = new HashMap<>();
     static {
         APP_ALIASES.put("movie box", "moviebox");
+        APP_ALIASES.put("मूवी बॉक्स", "moviebox");
         APP_ALIASES.put("smart tube", "smarttube");
+        APP_ALIASES.put("स्मार्ट ट्यूब", "smarttube");
+        APP_ALIASES.put("स्मार्टट्यूब", "smarttube");
         APP_ALIASES.put("you tube", "youtube");
+        APP_ALIASES.put("यूट्यूब", "youtube");
+        APP_ALIASES.put("नेटफ्लिक्स", "netflix");
         APP_ALIASES.put("file explorer", "cx file explorer");
         APP_ALIASES.put("cx", "cx file explorer");
         APP_ALIASES.put("cx explorer", "cx file explorer");
@@ -99,71 +115,98 @@ final class VoiceRouter {
             return new RouteResult(false, ctx.getString(R.string.status_unknown));
         }
 
-        // 1. System shortcuts (exact/keyword checks)
-        if (containsAny(norm, "volume up", "awaz badhao", "awaaz badhao", "volume badhao", "sound up", "louder", "awaz tez")) {
+        // 1. System shortcuts (English + Hinglish + Hindi Devanagari)
+        if (containsAny(norm,
+                "volume up", "awaz badhao", "awaaz badhao", "volume badhao", "sound up", "louder", "awaz tez",
+                "आवाज बढ़ाओ", "आवाज़ बढ़ाओ", "आवाज तेज", "तेज करो", "वॉल्यूम बढ़ाओ")) {
             adjustVolume(ctx, AudioManager.ADJUST_RAISE);
             return new RouteResult(true, "Volume up");
         }
-        if (containsAny(norm, "volume down", "awaz kam", "awaaz kam", "volume kam", "sound down", "quieter", "awaz dheere")) {
+        if (containsAny(norm,
+                "volume down", "awaz kam", "awaaz kam", "volume kam", "sound down", "quieter", "awaz dheere",
+                "आवाज कम", "आवाज़ कम", "धीरे करो", "वॉल्यूम कम")) {
             adjustVolume(ctx, AudioManager.ADJUST_LOWER);
             return new RouteResult(true, "Volume down");
         }
-        if (containsAny(norm, "unmute", "awaz chalu", "awaaz chalu")) {
+        if (containsAny(norm,
+                "unmute", "awaz chalu", "awaaz chalu",
+                "आवाज चालू", "आवाज़ चालू", "अनम्यूट")) {
             adjustVolume(ctx, AudioManager.ADJUST_UNMUTE);
             return new RouteResult(true, "Unmuted");
         }
-        if (containsAny(norm, "mute", "chup", "silent", "awaz band", "awaaz band")) {
+        if (containsAny(norm,
+                "mute", "chup", "silent", "awaz band", "awaaz band",
+                "म्यूट", "चुप", "आवाज बंद", "आवाज़ बंद")) {
             adjustVolume(ctx, AudioManager.ADJUST_TOGGLE_MUTE);
             return new RouteResult(true, "Mute toggled");
         }
-        if (isExactOrVerbPhrase(norm, "home", "ghar", "home screen")) {
+        if (isExactOrVerbPhrase(norm, "home", "ghar", "home screen", "होम", "घर")) {
             Intent home = new Intent(Intent.ACTION_MAIN)
                     .addCategory(Intent.CATEGORY_HOME)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             ctx.startActivity(home);
             return new RouteResult(true, "Going Home");
         }
-        if (containsAny(norm, "bluetooth", "pair device", "pair remote", "remote pair", "accessories")) {
+        if (containsAny(norm, "bluetooth", "pair device", "pair remote", "remote pair", "accessories", "ब्लूटूथ")) {
             if (openBluetooth(ctx)) {
                 return new RouteResult(true, "Opening Bluetooth…");
             }
             return new RouteResult(false, "Bluetooth settings unavailable");
         }
-        if (isExactOrVerbPhrase(norm, "settings", "setting", "tv settings", "system settings")) {
+        if (isExactOrVerbPhrase(norm, "settings", "setting", "tv settings", "system settings", "सेटिंग", "सेटिंग्स")) {
             Intent settings = new Intent(Settings.ACTION_SETTINGS)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             ctx.startActivity(settings);
             return new RouteResult(true, "Opening Settings…");
         }
-        if (containsAny(norm, "weather", "mausam", "temperature", "barish", "garmi", "thandi")) {
+        if (containsAny(norm,
+                "weather", "mausam", "temperature", "barish", "garmi", "thandi",
+                "मौसम", "तापमान", "बारिश", "गर्मी", "ठंड", "ठंडी")) {
             return new RouteResult(true, true, "Checking weather…");
         }
-        if (containsAny(norm, "live tv", "tcl channel", "channels", "tv chalao") || isExactOrVerbPhrase(norm, "channel", "live channels")) {
+        if (containsAny(norm,
+                "live tv", "tcl channel", "channels", "tv chalao",
+                "लाइव टीवी", "टीवी चलाओ")
+                || isExactOrVerbPhrase(norm, "channel", "live channels", "चैनल")) {
             return openLiveChannels(ctx);
         }
 
         // 2. Explicit YouTube search / play
-        if (norm.contains("youtube") || norm.contains("you tube")) {
-            String query = stripKeywords(norm, "youtube", "you tube", "play", "search", "on", "par", "pe", "me", "mein", "chalao", "bajao", "sunao", "open", "kholo");
+        if (norm.contains("youtube") || norm.contains("you tube") || norm.contains("यूट्यूब")) {
+            String query = stripKeywords(norm,
+                    "youtube", "you tube", "यूट्यूब",
+                    "play", "search", "on", "par", "pe", "me", "mein",
+                    "chalao", "chala", "bajao", "sunao", "lagao", "dikhao", "open", "kholo",
+                    "प्ले", "सर्च", "पर", "पे", "में", "चलाओ", "चला", "बजाओ", "सुनाओ", "लगाओ", "दिखाओ", "खोलो", "करो", "दो");
             if (!query.isEmpty()) {
                 boolean ok = searchVideo(ctx, PKG_YOUTUBE, query);
                 return new RouteResult(ok, ok ? "YouTube: " + query : "YouTube not installed");
             }
+            AppEntry yt = findBestApp(ctx, "youtube", MIN_FUZZY_SCORE);
+            if (yt != null) return openApp(ctx, yt);
         }
 
-        // 3. SmartTube search / play (explicit SmartTube OR play/chalao/bajao/sunao phrase)
-        if (norm.contains("smarttube") || norm.contains("smart tube")) {
-            String query = stripKeywords(norm, "smarttube", "smart tube", "play", "search", "on", "par", "pe", "me", "mein", "chalao", "bajao", "sunao", "open", "kholo");
+        // 3. Explicit SmartTube search / play
+        if (norm.contains("smarttube") || norm.contains("smart tube") || norm.contains("स्मार्ट ट्यूब") || norm.contains("स्मार्टट्यूब")) {
+            String query = stripKeywords(norm,
+                    "smarttube", "smart tube", "स्मार्ट", "ट्यूब", "स्मार्टट्यूब",
+                    "play", "search", "on", "par", "pe", "me", "mein",
+                    "chalao", "chala", "bajao", "sunao", "lagao", "dikhao", "open", "kholo",
+                    "प्ले", "सर्च", "पर", "पे", "में", "चलाओ", "चला", "बजाओ", "सुनाओ", "लगाओ", "दिखाओ", "खोलो", "करो", "दो");
             if (!query.isEmpty()) {
                 boolean ok = searchVideo(ctx, PKG_SMARTTUBE, query);
                 return new RouteResult(ok, ok ? "SmartTube: " + query : "SmartTube not installed");
             }
+            AppEntry st = findBestApp(ctx, "smarttube", MIN_FUZZY_SCORE);
+            if (st != null) return openApp(ctx, st);
         }
+
+        // 4. Generic play/chalao/चलाओ phrase → SmartTube default (UTF-8 encoded, supports Devanagari)
         String playQuery = extractPlayQuery(norm);
         if (playQuery != null && !playQuery.isEmpty()) {
-            // Avoid hijacking "open/chalao <installed app>" if user literally said an app name + chalao
-            AppEntry directApp = findBestApp(ctx, playQuery, 0.88);
-            if (directApp != null && (norm.endsWith("chalao") || norm.endsWith("chala") || norm.endsWith("kholo"))) {
+            String mapped = APP_ALIASES.getOrDefault(playQuery, playQuery);
+            AppEntry directApp = findBestApp(ctx, mapped, 0.88);
+            if (directApp != null && (endsWithAny(norm, "chalao", "chala", "kholo", "चलाओ", "चला", "खोलो"))) {
                 return openApp(ctx, directApp);
             }
             boolean ok = searchVideo(ctx, PKG_SMARTTUBE, playQuery);
@@ -171,7 +214,7 @@ final class VoiceRouter {
             return new RouteResult(ok, ok ? "Playing: " + playQuery : "No video player found");
         }
 
-        // 4. Dynamic installed app launch (ANY installed TV/standard app)
+        // 5. Dynamic installed app launch (ANY installed TV/standard app)
         String appTarget = stripFillerVerbs(norm);
         if (APP_ALIASES.containsKey(appTarget)) {
             appTarget = APP_ALIASES.get(appTarget);
@@ -333,15 +376,41 @@ final class VoiceRouter {
     }
 
     private static String extractPlayQuery(String norm) {
-        if (norm.startsWith("play ")) return norm.substring(5).trim();
-        if (norm.endsWith(" play")) return norm.substring(0, norm.length() - 5).trim();
-        if (norm.endsWith(" chalao")) return norm.substring(0, norm.length() - 7).trim();
-        if (norm.endsWith(" bajao")) return norm.substring(0, norm.length() - 6).trim();
-        if (norm.endsWith(" sunao")) return norm.substring(0, norm.length() - 6).trim();
-        if (norm.startsWith("chalao ")) return norm.substring(7).trim();
-        if (norm.startsWith("bajao ")) return norm.substring(6).trim();
-        if (norm.startsWith("sunao ")) return norm.substring(6).trim();
+        String s = stripTrailingPolite(norm);
+        for (String verb : PLAY_VERBS) {
+            if (s.startsWith(verb + " ")) {
+                return stripTrailingPolite(s.substring(verb.length() + 1).trim());
+            }
+        }
+        for (String verb : PLAY_VERBS) {
+            if (s.endsWith(" " + verb)) {
+                return stripTrailingPolite(s.substring(0, s.length() - verb.length() - 1).trim());
+            }
+        }
         return null;
+    }
+
+    private static String stripTrailingPolite(String s) {
+        String out = s.trim();
+        boolean changed = true;
+        while (changed && !out.isEmpty()) {
+            changed = false;
+            for (String w : TRAILING_POLITE) {
+                if (out.endsWith(" " + w)) {
+                    out = out.substring(0, out.length() - w.length() - 1).trim();
+                    changed = true;
+                }
+            }
+        }
+        return out;
+    }
+
+    private static boolean endsWithAny(String s, String... suffixes) {
+        String trimmed = stripTrailingPolite(s);
+        for (String suf : suffixes) {
+            if (trimmed.endsWith(suf)) return true;
+        }
+        return false;
     }
 
     private static String stripFillerVerbs(String norm) {
@@ -382,9 +451,10 @@ final class VoiceRouter {
         return false;
     }
 
+    /** Keep Unicode letters (\p{L}), combining marks (\p{M} for Devanagari matras), digits (\p{N}), and spaces. */
     private static String normalize(String s) {
-        return s.toLowerCase(Locale.US)
-                .replaceAll("[^a-z0-9\\s]", " ")
+        return s.toLowerCase(Locale.ROOT)
+                .replaceAll("[^\\p{L}\\p{M}\\p{N}\\s]", " ")
                 .replaceAll("\\s+", " ")
                 .trim();
     }
