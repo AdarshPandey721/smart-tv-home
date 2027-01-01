@@ -130,7 +130,12 @@ public class MainActivity extends Activity {
 
                 VoiceRouter.RouteResult res = VoiceRouter.route(MainActivity.this, heard);
                 txtStatus.setText(res.message);
-                if (res.matched) {
+                if (res.asyncWeather) {
+                    WeatherLookup.fetch(MainActivity.this, handler, line -> {
+                        txtStatus.setText(line);
+                        handler.postDelayed(() -> finish(), 6000);
+                    });
+                } else if (res.matched) {
                     handler.postDelayed(() -> finish(), 650);
                 }
             }
@@ -150,7 +155,9 @@ public class MainActivity extends Activity {
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, currentLang);
         intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
-        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1200L);
+        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 1500L);
+        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L);
+        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L);
         recognizer.startListening(intent);
     }
 

@@ -62,6 +62,8 @@ You can keep the TV's default Google Assistant, **or** install the optional ligh
 | **Play on YouTube** | `"youtube news live"`, `"play music on youtube"` |
 | **Open any installed app** | `"open netflix"`, `"movie box kholo"`, `"smarttube open"`, `"cx file explorer"`, `"localsend"`, `"usb"` |
 | **Volume / Mute** | `"volume up"`, `"awaz badhao"`, `"volume down"`, `"awaz kam"`, `"mute"`, `"chup"`, `"unmute"` |
+| **Weather (Open-Meteo)** | `"weather"`, `"mausam"`, `"temperature"`, `"barish"`, `"garmi"`, `"thandi"` |
+| **TCL Live Channels** | `"live tv"`, `"channels"`, `"tcl channel"`, `"tv chalao"` |
 | **Bluetooth / Accessories** | `"bluetooth"`, `"pair remote"` |
 | **Settings / Home** | `"settings"`, `"home"`, `"ghar"` |
 
@@ -81,6 +83,7 @@ The output APK is written to `launcher/app/build/outputs/apk/debug/app-debug.apk
 ## Privacy
 
 - Zero analytics, no telemetry, no accounts. Network access (`INTERNET`) is used **only** when `weather_enabled: true` is set in `config.json` to query Open-Meteo.
+- Keep your personal TV backups, IPs, coordinates, and change logs in a **separate Private repo** — never commit them to a public repository.
 - This repository contains no device IPs, backups, signing keys, or personal configuration files.
 
 ## Credits & License

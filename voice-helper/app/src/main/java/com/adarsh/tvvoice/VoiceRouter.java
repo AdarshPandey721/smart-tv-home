@@ -60,10 +60,16 @@ final class VoiceRouter {
 
     static final class RouteResult {
         final boolean matched;
+        final boolean asyncWeather;
         final String message;
 
         RouteResult(boolean matched, String message) {
+            this(matched, false, message);
+        }
+
+        RouteResult(boolean matched, boolean asyncWeather, String message) {
             this.matched = matched;
+            this.asyncWeather = asyncWeather;
             this.message = message;
         }
     }
@@ -128,6 +134,12 @@ final class VoiceRouter {
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             ctx.startActivity(settings);
             return new RouteResult(true, "Opening Settings…");
+        }
+        if (containsAny(norm, "weather", "mausam", "temperature", "barish", "garmi", "thandi")) {
+            return new RouteResult(true, true, "Checking weather…");
+        }
+        if (containsAny(norm, "live tv", "tcl channel", "channels", "tv chalao") || isExactOrVerbPhrase(norm, "channel", "live channels")) {
+            return openLiveChannels(ctx);
         }
 
         // 2. Explicit YouTube search / play
@@ -213,6 +225,29 @@ final class VoiceRouter {
                 return true;
             } catch (Exception ignored2) {
                 return false;
+            }
+        }
+    }
+
+    private static RouteResult openLiveChannels(Context ctx) {
+        Intent channelIntent = new Intent(Intent.ACTION_VIEW)
+                .setDataAndType(
+                        Uri.parse("content://android.media.tv/channel?input=com.tcl.channelplus%2Fcom.tcl.iptv.service.InputService"),
+                        "vnd.android.cursor.dir/channel"
+                )
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            ctx.startActivity(channelIntent);
+            return new RouteResult(true, "Opening Live Channels…");
+        } catch (ActivityNotFoundException | SecurityException ignored) {
+            Intent fallback = new Intent()
+                    .setComponent(new ComponentName("com.tcl.tv", "com.tcl.tv.TVActivity"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try {
+                ctx.startActivity(fallback);
+                return new RouteResult(true, "Opening Live TV…");
+            } catch (ActivityNotFoundException | SecurityException ex) {
+                return new RouteResult(false, "Live TV not available");
             }
         }
     }
